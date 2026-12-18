@@ -5,6 +5,13 @@ import yaml
 
 from linkml.validator.loaders.loader import Loader
 
+# libyaml when PyYAML was built with it, as linkml_runtime.utils.yamlutils does: it follows the YAML spec where the
+# pure-Python scanner does not ("?" inside a plain scalar in a flow collection, yaml/pyyaml#128), and it is faster.
+try:
+    from yaml import CSafeLoader as SafeLoader
+except ImportError:
+    from yaml import SafeLoader
+
 
 class YamlLoader(Loader):
     """A loader for instances serialized as YAML
@@ -25,7 +32,7 @@ class YamlLoader(Loader):
         :rtype: Iterator[Any]
         """
         with open(self.source) as source_file:
-            for document in yaml.safe_load_all(source_file):
+            for document in yaml.load_all(source_file, Loader=SafeLoader):
                 if isinstance(document, list):
                     yield from document
                 else:
